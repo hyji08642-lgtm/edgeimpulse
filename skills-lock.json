@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "skills": {
+    "xiao-edgeimpulse-train": {
+      "source": "shain1912/esp32-skills",
+      "sourceType": "github",
+      "skillPath": "skills/xiao-edgeimpulse-train/SKILL.md",
+      "computedHash": "a970f439a406d55502ad507eea92561a55becba6f6d06a84ef678ca2ab07f0f6"
+    },
+    "xiao-esp32s3": {
+      "source": "shain1912/esp32-skills",
+      "sourceType": "github",
+      "skillPath": "skills/xiao-esp32s3/SKILL.md",
+      "computedHash": "2d98190fcdbecdbe69020c8fc7ac5aa9b3749a282b3138a05b6e5274c71f1eac"
+    },
+    "xiao-webcam-ap": {
+      "source": "shain1912/esp32-skills",
+      "sourceType": "github",
+      "skillPath": "skills/xiao-webcam-ap/SKILL.md",
+      "computedHash": "60b086bea6806c97756ccfa09f0bb1797b4691e5da0abc50653e8caa3691f740"
+    },
+    "xiao-webcam-sta": {
+      "source": "shain1912/esp32-skills",
+      "sourceType": "github",
+      "skillPath": "skills/xiao-webcam-sta/SKILL.md",
+      "computedHash": "342064750dd855db88ee4031c33562968e4e101e9b5c791d1c39bbd5d1a59bc1"
+    }
+  }
+}
