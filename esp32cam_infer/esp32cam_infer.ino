@@ -3,7 +3,7 @@
 #include <WebServer.h>
 #include <ESPmDNS.h>
 #include "esp_heap_caps.h"
-#include <test_inferencing.h>
+#include <test2_inferencing.h>
 #include "edge-impulse-sdk/dsp/image/image.hpp"
 
 #define PWDN_GPIO_NUM    -1

@@ -87,8 +87,10 @@ if (!$SkipUpload -and $DataDir) {
 
 # Step 2: Configure impulse for IMU time-series
 if (!$SkipTrain) {
+  Write-Host "=== Deleting old impulse ===" -ForegroundColor Cyan
+  curl.exe -s -X DELETE -H "x-api-key: $key" "$api/$proj/impulse" | Out-Null
   Write-Host "=== Configuring time-series impulse ===" -ForegroundColor Cyan
-  $impulseBody = '{"inputBlocks":[{"id":1,"type":"time-series","name":"Time series data","title":"Time series data","windowSizeMs":2000,"windowIncreaseMs":500,"frequencyHz":100,"padZeros":true}],"dspBlocks":[{"id":2,"type":"spectral-analysis","name":"Spectral features","axes":["accelX","accelY","accelZ","gyroX","gyroY","gyroZ"],"title":"Spectral features"}],"learnBlocks":[{"id":3,"type":"keras","name":"Classifier","dsp":[2],"title":"Classification"}]}'
+  $impulseBody = '{"inputBlocks":[{"id":1,"type":"time-series","name":"Time series data","title":"Time series data","windowSizeMs":2000,"windowIncreaseMs":500,"frequencyHz":100,"padZeros":true}],"dspBlocks":[{"id":2,"type":"spectral-analysis","name":"Spectral features","axes":["accelX","accelY","accelZ","gyroX","gyroY","gyroZ"],"title":"Spectral features","implementationVersion":4}],"learnBlocks":[{"id":3,"type":"keras","name":"Classifier","dsp":[2],"title":"Classification"}]}'
 
   $r = ei "POST" "$api/$proj/impulse" $impulseBody
   Write-Host "  $r"
@@ -118,8 +120,8 @@ if (!$SkipTrain) {
   Write-Host "  Downloaded!" -ForegroundColor Green
 
   # Install Arduino library
-  $sketchbook = (arduino-cli config get directories.user 2>&1).Trim().Trim('"').Trim()
-  if (!$sketchbook -or !(Test-Path $sketchbook)) {
+  $sketchbook = (& "C:\ArduinoCLI\arduino-cli.exe" config get directories.user | Select-Object -First 1).Trim().Trim('"')
+  if ([string]::IsNullOrWhiteSpace($sketchbook) -or !(Test-Path $sketchbook)) {
     Write-Host "  WARNING: Could not find Arduino sketchbook directory" -ForegroundColor Yellow
     Write-Host "  ZIP downloaded to $zipPath - install manually" -ForegroundColor Yellow
   } else {

@@ -22,8 +22,13 @@ $ingest = "https://ingestion.edgeimpulse.com"
 
 function ei($method, $url, $body) {
   $args = @("-s", "-X", $method, "-H", "x-api-key: $key")
-  if ($body) { $args += @("-H", "Content-Type: application/json", "-d", $body) }
+  if ($body) {
+    $tmp = [System.IO.Path]::GetTempFileName()
+    [System.IO.File]::WriteAllText($tmp, $body)
+    $args += @("-H", "Content-Type: application/json", "-d", "@$tmp")
+  }
   $r = curl.exe @args $url 2>&1
+  if ($body) { Remove-Item $tmp -Force }
   return $r
 }
 
@@ -61,7 +66,7 @@ if (!$SkipUpload -and $DataDir) {
   $totalFiles = 0
   foreach ($clsDir in $classDirs) {
     $cls = $clsDir.Name
-    $files = Get-ChildItem -File $clsDir.FullName -Include "*.jpg", "*.jpeg", "*.png"
+    $files = Get-ChildItem -File -Path "$($clsDir.FullName)\*" -Include "*.jpg", "*.jpeg", "*.png"
     $count = 0
     foreach ($f in $files) {
       $resp = curl.exe -s -X POST -H "x-api-key: $key" -H "x-label: $cls" -F "data=@$($f.FullName)" "$ingest/api/training/files" 2>&1
@@ -140,7 +145,7 @@ if (!$SkipTrain) {
   Write-Host "  Downloaded!" -ForegroundColor Green
 
   # ─── Install Arduino library ───
-  $sketchbook = (arduino-cli config get directories.user 2>&1).Trim().Trim('"')
+  $sketchbook = (& "C:\ArduinoCLI\arduino-cli.exe" config get directories.user | Select-Object -First 1).Trim().Trim('"')
   $libDir = Join-Path $sketchbook "libraries"
   $extractDir = Join-Path $libDir "gesture_inferencing"
 
@@ -166,7 +171,7 @@ if (!$SkipTrain) {
     }
   }
 
-  if (Test-Path (Join-Path $extractDir "src" - "gesture_inferencing.h")) {
+  if (Test-Path (Join-Path $extractDir "src\gesture_inferencing.h")) {
     Write-Host "  Library installed: $extractDir" -ForegroundColor Green
   } else {
     Write-Host "  WARNING: Check library structure at $extractDir" -ForegroundColor Yellow
